@@ -1,0 +1,9 @@
+com\sistemaautomotivo\model\Veiculo.class
+com\sistemaautomotivo\service\SistemaAutomotivoService.class
+com\sistemaautomotivo\service\ClienteService.class
+com\sistemaautomotivo\model\Cliente.class
+com\sistemaautomotivo\repository\ClienteRepository.class
+com\sistemaautomotivo\controller\ClienteController.class
+com\sistemaautomotivo\controller\VeiculoApiController.class
+com\sistemaautomotivo\repository\VeiculoRepository.class
+com\sistemaautomotivo\SistemaAutomotivoApplication.class

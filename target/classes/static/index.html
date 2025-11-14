@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniCars — Sistema Automotivo</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-main: #101014;
+  --bg-card: #ffffff;
+  --bg-header: #0d1f3c;
+  --accent: #1d4ed8;
+  --accent-light: #3b82f6;
+  --text-primary: #000000;
+  --text-secondary: #666666;
+  --radius: 12px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Roboto', sans-serif; }
+
+body { 
+  background: var(--bg-main); 
+  color: var(--text-primary); 
+  display: flex; 
+  min-height: 100vh; 
+}
+
+.sidebar {
+  width: 250px;
+  background: #f8f8f8;
+  padding: 1.5rem;
+}
+
+.sidebar h2 {
+  color: var(--accent);
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.sidebar label {
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  display:block;
+  color:#333;
+}
+
+.sidebar input, .sidebar select {
+  width: 100%;
+  padding:0.4rem 0.5rem;
+  margin-top:0.25rem;
+  border-radius:6px;
+  border:1px solid #ccc;
+  outline:none;
+  margin-bottom:0.5rem;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-header);
+  padding: 1rem 2rem;
+  color: #fff;
+}
+
+header .logo-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+header .logo-container img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+header h1 { font-size: 1.5rem; font-weight: 700; }
+
+header input {
+  width: 200px;
+  padding: 0.5rem 1rem;
+  border-radius: 25px;
+  border: none;
+  outline: none;
+  font-size: 0.95rem;
+}
+
+header .btn-add {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+header select, header button.reset-filters {
+  margin-left: 0.5rem;
+  padding:0.4rem 0.6rem;
+  border-radius:6px;
+  border:none;
+  cursor:pointer;
+}
+
+header button.reset-filters {
+  background:#ef4444;
+  color:#fff;
+}
+
+.content {
+  flex: 1;
+  padding: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: flex-start;
+}
+
+/* Card de veículo */
+.car-card {
+  width: 244px;
+  height: 408px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.car-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(29,78,216,0.3);
+}
+
+.car-img {
+  width: 100%;
+  height: 244px;
+  object-fit: cover;
+}
+
+.car-info {
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex:1;
+}
+
+.car-info h3 { font-size: 1rem; font-weight: 700; }
+.car-info p { font-size: 0.85rem; color: var(--text-secondary); }
+
+.car-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.5rem;
+}
+
+.status {
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.status.DISPONIVEL { background: #d1fae5; color: #065f46; }
+.status.VENDIDO { background: #fee2e2; color: #991b1b; }
+
+.btn-buy, .btn-delete, .btn-edit {
+  border: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: 0.2s;
+}
+
+.btn-buy { background: var(--accent); color: #fff; }
+.btn-buy:hover { background: var(--accent-light); }
+
+.btn-delete { background: #ef4444; color: #fff; }
+.btn-delete:hover { background: #dc2626; }
+
+.btn-edit { background:#facc15; color:#000; margin-left:0.5rem; }
+.btn-edit:hover { background:#eab308; }
+
+ /* Modal */
+.modal {
+  position: fixed;
+  top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,0.7);
+  display: flex; justify-content:center; align-items:center;
+  opacity:0; visibility:hidden; transition:0.3s;
+  z-index: 999;
+}
+
+.modal.active { opacity:1; visibility:visible; }
+
+.modal-content {
+  background: #fff;
+  padding:2rem;
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 450px;
+  position: relative;
+}
+
+.modal-content h2 { margin-bottom: 1rem; color: var(--accent); text-align:center; }
+
+.modal-close {
+  position: absolute; top:1rem; right:1rem; cursor:pointer;
+  font-size:1.4rem; color:#999;
+}
+
+.modal-close:hover { color: var(--accent); }
+
+.modal-content input, .modal-content select, .modal-content textarea {
+  width: 100%; padding:0.5rem; margin-top:0.5rem;
+  border-radius: 6px; border:1px solid #ccc; outline:none;
+}
+
+.modal-content button {
+  margin-top:1rem;
+  width:100%; padding:0.6rem;
+  border:none; border-radius:6px;
+  background: var(--accent); color:#fff; font-weight:600; cursor:pointer;
+}
+
+.modal-content button:hover { background: var(--accent-light); }
+
+::-webkit-scrollbar { width:8px; }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius:4px; }
+::-webkit-scrollbar-track { background: #222; }
+
+@media(max-width:900px) {
+  .sidebar{display:none;}
+  header input{width:140px;}
+  .content{justify-content:center;}
+}
+</style>
+</head>
+
+<body>
+<aside class="sidebar">
+  <h2>Filtros</h2>
+  <label>Marca ou Modelo</label>
+  <input type="text" id="filtroTermo" placeholder="Pesquisar..." />
+
+  <label>Ano Mínimo</label>
+  <input type="number" id="minAno" placeholder="Ex: 2015" />
+
+  <label>Ano Máximo</label>
+  <input type="number" id="maxAno" placeholder="Ex: 2025" />
+
+  <label>Status</label>
+  <select id="statusFiltro">
+    <option value="">Todos</option>
+    <option value="DISPONIVEL">Disponível</option>
+    <option value="VENDIDO">Vendido</option>
+  </select>
+
+  <label>Preço Mínimo</label>
+  <input type="number" id="minPreco" placeholder="Ex: 20000" />
+
+  <label>Preço Máximo</label>
+  <input type="number" id="maxPreco" placeholder="Ex: 100000" />
+</aside>
+
+<main class="main">
+  <header>
+    <div class="logo-container">
+      <img src="https://static.wixstatic.com/media/3cb832_f01f583cba1649dd89ee493b4d1d562e~mv2.png/v1/fill/w_542,h_557,al_c,lg_1,q_85,enc_avif,quality_auto/Image-empty-state.png" alt="Logo UniCars" />
+      <h1>UniCars</h1>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.3rem;">
+      <input type="search" placeholder="Busque por marca ou modelo" id="buscaHeader"/>
+      <select id="ordenarSelect">
+        <option value="">Ordenar por</option>
+        <option value="marca">Marca</option>
+        <option value="ano">Ano</option>
+        <option value="preco">Preço</option>
+      </select>
+      <button class="reset-filters">Resetar Filtros</button>
+      <button class="btn-add">+ Adicionar</button>
+    </div>
+  </header>
+
+  <section class="content"></section>
+</main>
+
+<!-- Modal adicionar/editar veículo -->
+<div class="modal">
+  <div class="modal-content">
+    <span class="modal-close">&times;</span>
+    <h2>Adicionar / Editar Veículo</h2>
+    <form id="formVeiculo">
+      <input name="marca" placeholder="Marca" required />
+      <input name="modelo" placeholder="Modelo" required />
+      <input type="number" name="ano" placeholder="Ano" required />
+      <input name="cor" placeholder="Cor" required />
+      <input name="placa" placeholder="Placa" maxlength="7" required />
+      <input type="number" name="quilometragem" placeholder="Quilometragem" required />
+      <input type="number" name="preco" placeholder="Preço" step="0.01" required />
+      <select name="status">
+        <option value="DISPONIVEL">Disponível</option>
+        <option value="VENDIDO">Vendido</option>
+      </select>
+      <input type="url" name="imageUrl" placeholder="URL da Imagem" required />
+      <button type="submit">Salvar</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal comprar veículo -->
+<div class="modal compra-modal">
+  <div class="modal-content">
+    <span class="modal-close">&times;</span>
+    <h2>Comprar Veículo</h2>
+    <form id="formCompra">
+      <input type="text" name="nome" placeholder="Seu nome" required />
+      <input type="email" name="email" placeholder="Seu email" required />
+      <input type="tel" name="telefone" placeholder="Telefone" required />
+      <textarea name="comentario" placeholder="Mensagem (opcional)"></textarea>
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const API_URL = "http://localhost:8080/api/veiculos";
+const API_CLIENTES = "http://localhost:8080/api/clientes";
+const content = document.querySelector('.content');
+const searchInput = document.getElementById('buscaHeader');
+const btnAdd = document.querySelector('.btn-add');
+const modal = document.querySelector('.modal');
+const modalClose = document.querySelector('.modal-close');
+const form = document.getElementById('formVeiculo');
+const filtroTermo = document.getElementById('filtroTermo');
+const minAnoInput = document.getElementById('minAno');
+const maxAnoInput = document.getElementById('maxAno');
+const statusFiltro = document.getElementById('statusFiltro');
+const minPrecoInput = document.getElementById('minPreco');
+const maxPrecoInput = document.getElementById('maxPreco');
+const ordenarSelect = document.getElementById('ordenarSelect');
+const resetBtn = document.querySelector('.reset-filters');
+
+const compraModal = document.querySelector('.compra-modal');
+const formCompra = document.getElementById('formCompra');
+
+let veiculos = [];
+let editId = null;
+let veiculoSelecionadoId = null;
+
+// Validar placa
+form.placa.addEventListener('input', e=>{
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);
+});
+
+// Carregar veículos
+async function carregarVeiculos() {
+  try {
+    const res = await fetch(API_URL);
+    if(!res.ok) throw new Error("Erro ao buscar veículos");
+    veiculos = await res.json();
+    renderizar(veiculos);
+  } catch(err) {
+    content.innerHTML = "<p style='color:red;text-align:center;'>Erro ao carregar veículos.</p>";
+    console.error(err);
+  }
+}
+
+// Renderizar cards
+function renderizar(lista) {
+  content.innerHTML = "";
+  if(!lista.length){
+    content.innerHTML = "<p style='color:#888;text-align:center;'>Nenhum veículo encontrado.</p>";
+    return;
+  }
+
+  lista.forEach(v=>{
+    const card = document.createElement('div');
+    card.className = 'car-card';
+    card.dataset.id = v.id;
+
+    const imageUrl = v.imageUrl ?? 'https://via.placeholder.com/244x244?text=Sem+Imagem';
+    const quilometragem = Number(v.quilometragem)||0;
+    const preco = Number(v.preco)||0;
+    const status = v.status || 'DISPONIVEL';
+
+    card.innerHTML = `
+      <img src="${imageUrl}" class="car-img" />
+      <div class="car-info">
+        <h3>${v.marca} ${v.modelo} (${v.ano})</h3>
+        <p>Cor: ${v.cor}</p>
+        <p>Placa: ${v.placa}</p>
+        <p>KM: ${quilometragem.toLocaleString('pt-BR')} km</p>
+        <p>Preço: ${preco.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</p>
+        <div class="car-footer">
+          <span class="status ${status}">${status}</span>
+          ${status === 'DISPONIVEL' ? `<button class="btn-buy">Comprar</button>` : ''}
+          <button class="btn-delete">Excluir</button>
+        </div>
+      </div>
+    `;
+
+    // Comprar
+    const btnBuy = card.querySelector('.btn-buy');
+    if(btnBuy){
+      btnBuy.addEventListener('click', ()=>{
+        veiculoSelecionadoId = v.id;
+        compraModal.classList.add('active');
+      });
+    }
+
+    // Excluir
+    const btnDelete = card.querySelector('.btn-delete');
+    if(btnDelete){
+      btnDelete.addEventListener('click', async ()=>{
+        if(confirm(`Deseja realmente excluir ${v.marca} ${v.modelo}?`)){
+          try{
+            const res = await fetch(`${API_URL}/${v.id}`,{method:'DELETE'});
+            if(!res.ok) throw new Error("Erro ao excluir veículo");
+            veiculos = veiculos.filter(car => car.id !== v.id);
+            renderizar(veiculos);
+          }catch(err){alert("Erro ao excluir veículo"); console.error(err);}
+        }
+      });
+    }
+
+    content.appendChild(card);
+  });
+}
+
+// Filtragem e ordenação
+function filtrarVeiculos() {
+  const termo = (filtroTermo.value || '').toLowerCase();
+  const minAno = parseInt(minAnoInput.value) || 0;
+  const maxAno = parseInt(maxAnoInput.value) || Infinity;
+  const statusVal = statusFiltro.value || '';
+  const minPreco = parseFloat(minPrecoInput.value) || 0;
+  const maxPreco = parseFloat(maxPrecoInput.value) || Infinity;
+
+  let filtrados = veiculos.filter(v=>{
+    const combinaTermo = (v.marca||'').toLowerCase().includes(termo) || (v.modelo||'').toLowerCase().includes(termo);
+    const anoOk = v.ano >= minAno && v.ano <= maxAno;
+    const statusOk = !statusVal || v.status === statusVal;
+    const precoOk = v.preco >= minPreco && v.preco <= maxPreco;
+    return combinaTermo && anoOk && statusOk && precoOk;
+  });
+
+  // Ordenação
+  const ordenacao = ordenarSelect.value;
+  if(ordenacao){
+    filtrados.sort((a,b)=>{
+      if(ordenacao==='marca') return a.marca.localeCompare(b.marca);
+      if(ordenacao==='ano') return a.ano - b.ano;
+      if(ordenacao==='preco') return a.preco - b.preco;
+      return 0;
+    });
+  }
+
+  renderizar(filtrados);
+}
+
+filtroTermo.addEventListener('input', filtrarVeiculos);
+minAnoInput.addEventListener('input', filtrarVeiculos);
+maxAnoInput.addEventListener('input', filtrarVeiculos);
+statusFiltro.addEventListener('change', filtrarVeiculos);
+minPrecoInput.addEventListener('input', filtrarVeiculos);
+maxPrecoInput.addEventListener('input', filtrarVeiculos);
+ordenarSelect.addEventListener('change', filtrarVeiculos);
+resetBtn.addEventListener('click', ()=>{
+  filtroTermo.value='';
+  minAnoInput.value='';
+  maxAnoInput.value='';
+  statusFiltro.value='';
+  minPrecoInput.value='';
+  maxPrecoInput.value='';
+  ordenarSelect.value='';
+  renderizar(veiculos);
+});
+
+// Modal adicionar/editar
+btnAdd.addEventListener('click', ()=>{ editId=null; modal.classList.add('active'); form.reset(); });
+modalClose.addEventListener('click', ()=>modal.classList.remove('active'));
+modal.addEventListener('click', e=>{ if(e.target===modal) modal.classList.remove('active'); });
+
+// Salvar veículo
+form.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const novo = Object.fromEntries(new FormData(form).entries());
+  novo.ano = parseInt(novo.ano);
+  novo.quilometragem = parseInt(novo.quilometragem);
+  novo.preco = parseFloat(novo.preco);
+
+  try{
+    let res;
+    if(editId){
+      res = await fetch(`${API_URL}/${editId}`, {
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(novo)
+      });
+    }else{
+      res = await fetch(API_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(novo)
+      });
+    }
+    if(!res.ok) throw new Error("Erro ao salvar veículo");
+    const salvo = await res.json();
+    if(editId){
+      veiculos = veiculos.map(v=>v.id===editId?salvo:v);
+    }else{
+      veiculos.push(salvo);
+    }
+    renderizar(veiculos);
+    modal.classList.remove('active');
+    form.reset();
+  }catch(err){ alert("Erro ao salvar veículo"); console.error(err);}
+});
+
+// Modal compra
+compraModal.querySelector('.modal-close').addEventListener('click', ()=>{ compraModal.classList.remove('active'); formCompra.reset(); });
+compraModal.addEventListener('click', e=>{ if(e.target===compraModal) compraModal.classList.remove('active'); });
+
+// Salvar compra/cliente
+formCompra.addEventListener('submit', async e=>{
+  e.preventDefault();
+
+  // checagem mínima: garantir que há um veículo selecionado
+  if(!veiculoSelecionadoId){
+    alert('Selecione um veículo antes de prosseguir com a compra.');
+    return;
+  }
+
+  const data = Object.fromEntries(new FormData(formCompra).entries());
+  // envia exatamente o campo veiculoId que sua entidade Cliente espera
+  data.veiculoId = veiculoSelecionadoId;
+
+  try{
+    const res = await fetch(API_CLIENTES,{
+      method:'POST',
+      mode: 'cors', // ajuda a garantir que o navegador faça o preflight corretamente
+      headers:{
+        'Content-Type':'application/json',
+        'Accept':'application/json'
+      },
+      body:JSON.stringify(data)
+    });
+
+    // tratamento específico para 405
+    if(res.status === 405){
+      throw new Error('405');
+    }
+
+    if(!res.ok) throw new Error('Erro ao salvar cliente');
+    alert('Obrigado! Em breve a UniCars entrará em contato com você.');
+    compraModal.classList.remove('active');
+    formCompra.reset();
+  }catch(err){
+    if(err.message === '405'){
+      alert('Erro 405: Método não permitido. Verifique se o backend está aceitando POST em /api/clientes e se o controller está sendo carregado.');
+    } else {
+      alert('Erro ao enviar dados. Verifique se o servidor está ativo em http://localhost:8080 e se o endpoint /api/clientes aceita POST.');
+    }
+    console.error(err);
+  }
+});
+
+// Busca header
+searchInput.addEventListener('input', e=>{
+  const term = e.target.value.toLowerCase();
+  const filtrados = veiculos.filter(v=>
+    (v.marca||'').toLowerCase().includes(term) || (v.modelo||'').toLowerCase().includes(term)
+  );
+  renderizar(filtrados);
+});
+
+carregarVeiculos();
+</script>
+</body>
+</html>
